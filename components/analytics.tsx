@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import posthog from "posthog-js";
+import type { PostHog } from "posthog-js";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import { track } from "@vercel/analytics";
 
@@ -42,14 +42,30 @@ function projectTitle(anchor: HTMLAnchorElement): string | undefined {
 
 export function Analytics() {
   useEffect(() => {
-    if (POSTHOG_KEY && !posthog.__loaded) {
-      posthog.init(POSTHOG_KEY, {
-        api_host: POSTHOG_HOST,
-        defaults: "latest", // SPA page views, autocapture of clicks, scroll depth
-        person_profiles: "identified_only", // visitors stay anonymous
-        session_recording: { maskAllInputs: true }, // never record what people type in the contact form
+    let posthog: PostHog | null = null;
+    // Clicks that happen before PostHog has loaded are held and sent once it is ready.
+    const pending: Array<[string, Record<string, string>]> = [];
+
+    // Load PostHog only after the page is interactive and the browser is idle, so its
+    // ~50 KB of JavaScript (plus the session recorder) never delays the first paint.
+    const startPostHog = () => {
+      if (!POSTHOG_KEY) return;
+      import("posthog-js").then(({ default: ph }) => {
+        if (!ph.__loaded) {
+          ph.init(POSTHOG_KEY, {
+            api_host: POSTHOG_HOST,
+            defaults: "latest", // SPA page views, autocapture of clicks, scroll depth
+            person_profiles: "identified_only", // visitors stay anonymous
+            session_recording: { maskAllInputs: true }, // never record what people type in the contact form
+          });
+        }
+        posthog = ph;
+        pending.splice(0).forEach(([name, props]) => ph.capture(name, props));
       });
-    }
+    };
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(startPostHog, { timeout: 4000 })
+      : window.setTimeout(startPostHog, 2500);
 
     const onClick = (event: MouseEvent) => {
       const anchor = (event.target as HTMLElement | null)?.closest("a");
@@ -64,12 +80,19 @@ export function Analytics() {
         section: anchor.closest("section")?.id || "",
       };
 
-      if (POSTHOG_KEY) posthog.capture(name, props);
+      if (POSTHOG_KEY) {
+        if (posthog) posthog.capture(name, props);
+        else pending.push([name, props]);
+      }
       track(name, props); // shows up in Vercel if custom events are on your plan; ignored otherwise
     };
 
     document.addEventListener("click", onClick, { capture: true });
-    return () => document.removeEventListener("click", onClick, { capture: true });
+    return () => {
+      document.removeEventListener("click", onClick, { capture: true });
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+    };
   }, []);
 
   return <VercelAnalytics />;

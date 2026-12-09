@@ -38,7 +38,7 @@ export function TabSystem({ activeTab, setActiveTab, counts }: TabSystemProps) {
             <span className="relative z-10 flex items-center gap-1.5">
               {tab.label}
               {counts?.[tab.id] !== undefined && (
-                <span className="font-mono text-[10px] opacity-60 tabular-nums">{counts[tab.id]}</span>
+                <span className="font-mono text-[10px] opacity-90 tabular-nums">{counts[tab.id]}</span>
               )}
             </span>
           </button>

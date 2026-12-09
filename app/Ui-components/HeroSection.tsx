@@ -8,14 +8,22 @@ import { ArrowRight, ArrowDown } from "lucide-react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
+// The container must not start at opacity 0: that would hide the heading (the page's
+// Largest Contentful Paint) until JavaScript loads, which made mobile LCP ~5s.
 const container = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.12, delayChildren: 0.15 } },
+  hidden: {},
+  show: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } },
 };
 
 const item = {
   hidden: { opacity: 0, y: 24 },
   show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
+};
+
+/** Heading and intro stay visible from the first paint and only slide in, so LCP isn't delayed. */
+const itemVisible = {
+  hidden: { y: 16 },
+  show: { y: 0, transition: { duration: 0.9, ease: EASE } },
 };
 
 const stats = [
@@ -90,7 +98,7 @@ export default function HeroSection() {
 
           {/* Heading */}
           <motion.h1
-            variants={item}
+            variants={itemVisible}
             className="font-heading font-semibold text-foreground leading-[0.95] tracking-[-0.05em] text-[clamp(2.75rem,5.4vw,5.25rem)] mb-7"
           >
             Full‑stack engineer building products people{" "}
@@ -102,7 +110,7 @@ export default function HeroSection() {
 
           {/* Subtitle */}
           <motion.p
-            variants={item}
+            variants={itemVisible}
             className="font-body text-base sm:text-lg text-muted-foreground max-w-[50ch] leading-relaxed mb-10"
           >
             I&apos;m Eman, a software engineer in Karachi. I design and build fast,
@@ -157,7 +165,7 @@ export default function HeroSection() {
             <div className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[80%] aspect-square rounded-full border border-foreground/[0.08]" />
 
             <Image
-              src="/p1.png"
+              src="/p1.webp"
               alt="Portrait of Eman Ali Abbasi"
               fill
               sizes="(max-width: 1024px) 400px, 420px"

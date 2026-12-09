@@ -1,22 +1,11 @@
 import type { Metadata } from "next";
-import { Syne, DM_Sans } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Analytics } from "@/components/analytics";
 import "./globals.css";
 
-const syne = Syne({
-  variable: "--font-syne",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
-
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  display: "swap",
-});
+// Syne and DM Sans used to be loaded here, but no style used them (the Tailwind fonts
+// point at --font-geist / --font-serif), so they were preloaded for nothing and slowed
+// the first paint. The site renders with the system font stack, same as before.
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://emanaliabbasi.vercel.app"),
@@ -71,7 +60,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${syne.variable} ${dmSans.variable} antialiased`}
+        className="antialiased"
       >
         <ThemeProvider
             attribute="class"

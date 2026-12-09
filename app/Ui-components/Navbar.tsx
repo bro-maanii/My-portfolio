@@ -61,14 +61,17 @@ export default function Navbar() {
           <Link
             href="#home"
             className="flex items-center gap-2.5 group"
-            aria-label="Eman Ali Abbasi, home"
           >
-            <span className="grid place-items-center w-8 h-8 rounded-lg bg-foreground text-background font-heading text-[13px] font-semibold tracking-tight transition-transform duration-300 group-hover:-rotate-6">
+            {/* The link's name comes from its text (no aria-label), so what screen readers
+                announce always matches what is on screen. */}
+            <span aria-hidden="true" className="grid place-items-center w-8 h-8 rounded-lg bg-foreground text-background font-heading text-[13px] font-semibold tracking-tight transition-transform duration-300 group-hover:-rotate-6">
               EA
             </span>
+            <span className="sr-only sm:hidden">Eman Ali</span>
             <span className="hidden sm:block font-heading text-[15px] font-semibold tracking-tight text-foreground">
-              Eman Ali<span className="text-primary">.</span>
+              Eman Ali<span className="text-primary" aria-hidden="true">.</span>
             </span>
+            <span className="sr-only">, home</span>
           </Link>
 
           {/* Desktop nav links */}

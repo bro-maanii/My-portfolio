@@ -1,9 +1,55 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SectionHeading, Accent } from "@/components/section-heading";
 import { Play, X, Volume2, VolumeX, Sparkles } from "lucide-react";
+
+/**
+ * Muted preview that downloads nothing until the card is near the screen, then plays
+ * only while visible. The four ads are ~69 MB, so loading them on page load made
+ * mobile pages slow.
+ */
+function LazyPreviewVideo({ src, className }: { src: string; className?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [load, setLoad] = useState(false);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setVisible(entry.isIntersecting);
+        if (entry.isIntersecting) setLoad(true);
+      },
+      { rootMargin: "200px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Play only after the src is on the element (play() before that does nothing).
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !load) return;
+    if (visible) el.play().catch(() => {});
+    else el.pause();
+  }, [load, visible]);
+
+  return (
+    <video
+      ref={ref}
+      src={load ? src : undefined}
+      preload="none"
+      muted
+      loop
+      playsInline
+      aria-hidden="true"
+      className={className}
+    />
+  );
+}
 
 const ads = [
   {
@@ -108,12 +154,8 @@ export default function UGCAds() {
           >
             {/* Video preview (muted autoplay loop as thumbnail) */}
             <div className="relative aspect-[9/14] overflow-hidden rounded-xl bg-black">
-              <video
+              <LazyPreviewVideo
                 src={ad.video}
-                autoPlay
-                muted
-                loop
-                playsInline
                 className="w-full h-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]"
               />
               {/* Play overlay */}

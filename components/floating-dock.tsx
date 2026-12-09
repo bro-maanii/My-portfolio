@@ -105,7 +105,7 @@ function IconContainer({
   const [hovered, setHovered] = useState(false);
 
   return (
-    <Link href={href} target="_blank">
+    <Link href={href} target="_blank" rel="noopener noreferrer" aria-label={title}>
       <motion.div
         ref={ref}
         style={{ width, height }}

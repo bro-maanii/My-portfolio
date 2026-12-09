@@ -46,7 +46,7 @@ export default function AboutSection() {
         >
           <div className="relative z-10 flex flex-col sm:flex-row gap-6 items-start">
             <div className="shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden relative border border-border bg-gradient-to-b from-primary/30 to-secondary">
-              <Image src="/p1.png" alt="Eman Ali Abbasi" fill sizes="96px" className="object-cover object-top pt-1" />
+              <Image src="/p1.webp" alt="Eman Ali Abbasi" fill sizes="96px" className="object-cover object-top pt-1" />
             </div>
             <div>
               <h3 className="font-heading text-xl font-semibold tracking-tight text-foreground mb-3">
